@@ -1,8 +1,14 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
+  "public_key": "pk_JTpSG3EQjogOPmWAnXvkr",
   "projectTitle": "Image Annotation for Filament",
   "description": "Laravel Filament 3, 4 and 5 form field: a FileUpload whose pictures can be marked up with arrows, boxes, text and numbered steps, cropped, and covered where they are private. For panels, action modals and Livewire forms.",
-  "excludeFolders": ["test", "art", "resources/dist", "resources/lang"],
+  "excludeFolders": [
+    "test",
+    "art",
+    "resources/dist",
+    "resources/lang"
+  ],
   "rules": [
     "Run php artisan filament:assets after composer require and after every update.",
     "Use ImageAnnotation::make() where FileUpload::make() stood; disk(), directory(), multiple() and validation stay the same.",
