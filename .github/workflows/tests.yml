@@ -4,6 +4,24 @@ on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
 permissions: { contents: read }
 concurrency: { group: "tests-${{ github.ref }}", cancel-in-progress: true }
 jobs:
+  field:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: "10.*", filament: "3.*", testbench: "8.*", php: "8.2" }
+          - { laravel: "11.*", filament: "3.*", testbench: "9.*", php: "8.2" }
+          - { laravel: "12.*", filament: "4.*", testbench: "10.*", php: "8.3" }
+          - { laravel: "13.*", filament: "5.*", testbench: "11.*", php: "8.4" }
+    name: Laravel ${{ matrix.laravel }}, Filament ${{ matrix.filament }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with: { php-version: "${{ matrix.php }}", extensions: "intl, sqlite3, gd, zip", coverage: none }
+      - run: composer require "illuminate/support:${{ matrix.laravel }}" "filament/forms:${{ matrix.filament }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-progress -W
+      - run: vendor/bin/phpunit
   panel:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -18,10 +36,10 @@ jobs:
           - { filament: 3, engine: chromium, php: "8.3" }
     name: Filament ${{ matrix.filament }}, ${{ matrix.engine }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with: { php-version: "${{ matrix.php }}", extensions: "intl, sqlite3, gd, zip", coverage: none }
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 24 }
       - run: test/app.sh "$RUNNER_TEMP/app" ${{ matrix.filament }}
       - run: npm install --no-save --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
