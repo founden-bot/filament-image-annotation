@@ -1,0 +1,30 @@
+name: tests
+# The package in real Filament panels, pressed through in real browsers.
+on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: "tests-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { filament: 5, engine: chromium, php: "8.4" }
+          - { filament: 5, engine: firefox, php: "8.4" }
+          - { filament: 5, engine: webkit, php: "8.4" }
+          - { filament: 4, engine: chromium, php: "8.3" }
+          - { filament: 3, engine: chromium, php: "8.3" }
+    name: Filament ${{ matrix.filament }}, ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ matrix.php }}", extensions: "intl, sqlite3, gd, zip", coverage: none }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: test/app.sh "$RUNNER_TEMP/app" ${{ matrix.filament }}
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          (cd "$RUNNER_TEMP/app/public" && APP_URL=http://127.0.0.1:8105 PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8105 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > /dev/null 2>&1 &)
+          sleep 3; node test/run.mjs http://127.0.0.1:8105 ${{ matrix.engine }} "$RUNNER_TEMP/app/storage"
