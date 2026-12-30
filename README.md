@@ -113,3 +113,7 @@ SNAPAPP_ANNOTATE_KEY=SA1…
 ## Tests
 
 Every version is pressed through in real panels: Filament 3, 4 and 5, in Chrome, Firefox and Safari's engine ([the tests](https://github.com/founden-bot/filament-image-annotation/tree/main/test)). The scripts in `resources/dist` are built from [snapapp-annotate](https://github.com/founden-bot/snapapp-annotate/tree/main/filament).
+
+## Agency & Creator Partner Program (30% Commission)
+
+Building client apps, starter kits, or framework tutorials? Earn **30%** on every referred SnapApp Annotate license (**$59.70** per One Product license, **$149.70** per Studio license, **$447** per Tools for Developers license; 60-day cookie, instant self-serve link, monthly payout from $25) at [snapapp.im/creators](https://snapapp.im/creators?utm_source=github&utm_medium=readme&utm_campaign=framework-partner).
